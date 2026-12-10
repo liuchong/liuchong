@@ -19,14 +19,14 @@ From: 26 July 2026 - To: 20 November 2026
 
 LINES BY LANGUAGE
 
-Total        +13,457   lines, 100.00% by an agent
+Total        +5,701   lines, 100.00% by an agent
 
-Other         +9,165   #########################   68.10 %   100.00% agent   2 hrs 28 mins
-Python        +1,647   ####---------------------   12.23 %   100.00% agent   0 hrs 30 mins
-Markdown      +1,169   ###----------------------    8.68 %   100.00% agent   0 hrs 53 mins
-JavaScript    +1,164   ###----------------------    8.64 %   100.00% agent   0 hrs 40 mins
-Emacs Lisp      +176   -------------------------    1.30 %   100.00% agent   0 hrs  2 mins
-Rust            +122   -------------------------    0.90 %   100.00% agent   0 hrs  2 mins
+Python       +1,647   #########################   28.88 %   100.00% agent   0 hrs 30 mins
+Other        +1,491   #######################--   26.15 %   100.00% agent   1 hrs 46 mins
+JavaScript   +1,164   ##################-------   20.41 %   100.00% agent   0 hrs 40 mins
+Markdown     +1,087   ################---------   19.06 %   100.00% agent   0 hrs 49 mins
+Emacs Lisp     +176   ###----------------------    3.08 %   100.00% agent   0 hrs  2 mins
+Rust           +122   ##-----------------------    2.13 %   100.00% agent   0 hrs  2 mins
 
 # agent    = unattributed    - rest
 ```
