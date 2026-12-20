@@ -19,10 +19,6 @@ From: 26 July 2026 - To: 20 November 2026
 
 LINES BY LANGUAGE
 
-Total      +26   lines, 100.00% by an agent
-
-Markdown   +26   #########################   100.00 %   100.00% agent
-
-# agent    = unattributed    - rest
+nothing recorded
 ```
 <!--END_SECTION:activity-->
