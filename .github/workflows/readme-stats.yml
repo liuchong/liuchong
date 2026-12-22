@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  STATS_SOURCE_REV: a3a4a55cb16cdc730eb90c83db10bbfc078fa059
+  STATS_SOURCE_REV: 762fdabcb58dfe7b96c5a3eeb2084d1622832f1f
   # Reading the profile is the whole cost: attributing a language by who wrote it
   # asks GitHub once per repository per address, which takes minutes. Drawing is
   # offline, so the profile is read once and every tile comes out of that file.
