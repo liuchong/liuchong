@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 env:
+  STATS_SOURCE_REV: a3a4a55cb16cdc730eb90c83db10bbfc078fa059
   # Reading the profile is the whole cost: attributing a language by who wrote it
   # asks GitHub once per repository per address, which takes minutes. Drawing is
   # offline, so the profile is read once and every tile comes out of that file.
@@ -14,6 +15,7 @@ env:
     --authored-languages
     --author-email mail@liuchong.io,mail@liuchong.dev,mail@liuchong.cn,mail@liuchong.com,mail@liuchong.org,mail@liuchong.net,bjlclc@gmail.com,liuchong@xd.com,liuchong@xindong.com
     --min-repo-language-share 2
+    --custom-language-repo femacs/eliscript
   SAVED_PROFILE: github-stats.json
 
   # Every figure is its own tile, so the README composes the two rows itself:
@@ -48,7 +50,7 @@ env:
   # about a day than how long it took; the hours ride along as a column, and the
   # authorship column says how much of each language an agent wrote.
   ACTIVITY_RECORD: activity-record
-  ACTIVITY_BLOCKS: --activity-windows 30,30 --activity-blocks lines/languages,authors=on,time=on
+  ACTIVITY_BLOCKS: lines/languages,languages=Rust|Zig|C|C++|Java|Go|Dart|Kotlin|Shell|JavaScript|TypeScript|Python|C#|Emacs Lisp|Swift|Eliscript|F♢|Scala|Clojure|Perl|R|Julia|Haskell|OCaml|Lua,limit=6,authors=on,time=on
 
 jobs:
   build:
@@ -59,132 +61,84 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore the pinned renderer
+        id: stats-binary
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/stats-cli/bin/github-personal-stats
+          key: personal-stats-${{ runner.os }}-${{ runner.arch }}-${{ env.STATS_SOURCE_REV }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.stats-binary.outputs.cache-hit != 'true'
+
+      - name: Build the pinned renderer
+        if: steps.stats-binary.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/liuchong/github-personal-stats --rev "$STATS_SOURCE_REV" --root "$RUNNER_TEMP/stats-cli" --bin github-personal-stats github-personal-stats
+
+      - name: Put the renderer on PATH
+        run: echo "$RUNNER_TEMP/stats-cli/bin" >> "$GITHUB_PATH"
+
       - name: Check personal stats token
         env:
           PERSONAL_STATS_TOKEN: ${{ secrets.PERSONAL_STATS_TOKEN }}
         run: test -n "$PERSONAL_STATS_TOKEN"
 
       - name: Read the profile once
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          mode: fetch
-          version: v1.5.1
-          path: ${{ env.SAVED_PROFILE }}
-          options: ${{ env.FETCH_OPTIONS }}
-          token: ${{ secrets.PERSONAL_STATS_TOKEN }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.PERSONAL_STATS_TOKEN }}
+          CUSTOM_LANGUAGE_REPOSITORY: ${{ secrets.STATS_CUSTOM_LANGUAGE_REPOSITORY }}
+        run: github-personal-stats fetch --output "$SAVED_PROFILE" $FETCH_OPTIONS --custom-language-repo "$CUSTOM_LANGUAGE_REPOSITORY"
 
       # Nothing below reaches GitHub, so none of it needs the token.
       - name: Draw the light stats tile for a desktop column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: stats
-          version: v1.5.1
-          path: profile/stats-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.DESKTOP_PANEL }} --theme light
+        run: github-personal-stats generate --card stats --output profile/stats-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $DESKTOP_PANEL --theme light
 
       - name: Draw the light stats tile for a phone column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: stats
-          version: v1.5.1
-          path: profile/stats-narrow-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.PHONE_PANEL }} --theme light
+        run: github-personal-stats generate --card stats --output profile/stats-narrow-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $PHONE_PANEL --theme light
 
       - name: Draw the dark stats tile for a desktop column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: stats
-          version: v1.5.1
-          path: profile/stats-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.DESKTOP_PANEL }} --theme dark
+        run: github-personal-stats generate --card stats --output profile/stats-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $DESKTOP_PANEL --theme dark
 
       - name: Draw the dark stats tile for a phone column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: stats
-          version: v1.5.1
-          path: profile/stats-narrow-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.PHONE_PANEL }} --theme dark
+        run: github-personal-stats generate --card stats --output profile/stats-narrow-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $PHONE_PANEL --theme dark
 
       - name: Draw the light languages tile for a desktop column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: languages
-          version: v1.5.1
-          path: profile/languages-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.DESKTOP_PANEL }} --hide-language Ruby --theme light
+        env:
+          LANGUAGE_ALIAS: ${{ secrets.STATS_LANGUAGE_ALIAS }}
+        run: github-personal-stats generate --card languages --output profile/languages-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $DESKTOP_PANEL --language-rows 8 --language-alias "$LANGUAGE_ALIAS" --hide-language Ruby --theme light
 
       - name: Draw the light languages tile for a phone column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: languages
-          version: v1.5.1
-          path: profile/languages-narrow-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.PHONE_PANEL }} --hide-language Ruby --theme light
+        env:
+          LANGUAGE_ALIAS: ${{ secrets.STATS_LANGUAGE_ALIAS }}
+        run: github-personal-stats generate --card languages --output profile/languages-narrow-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $PHONE_PANEL --language-rows 8 --language-alias "$LANGUAGE_ALIAS" --hide-language Ruby --theme light
 
       - name: Draw the dark languages tile for a desktop column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: languages
-          version: v1.5.1
-          path: profile/languages-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.DESKTOP_PANEL }} --hide-language Ruby --theme dark
+        env:
+          LANGUAGE_ALIAS: ${{ secrets.STATS_LANGUAGE_ALIAS }}
+        run: github-personal-stats generate --card languages --output profile/languages-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $DESKTOP_PANEL --language-rows 8 --language-alias "$LANGUAGE_ALIAS" --hide-language Ruby --theme dark
 
       - name: Draw the dark languages tile for a phone column
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: languages
-          version: v1.5.1
-          path: profile/languages-narrow-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.PHONE_PANEL }} --hide-language Ruby --theme dark
+        env:
+          LANGUAGE_ALIAS: ${{ secrets.STATS_LANGUAGE_ALIAS }}
+        run: github-personal-stats generate --card languages --output profile/languages-narrow-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $PHONE_PANEL --language-rows 8 --language-alias "$LANGUAGE_ALIAS" --hide-language Ruby --theme dark
 
       - name: Draw the light total contributions tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: metric
-          version: v1.5.1
-          path: profile/total-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --metric total --theme light
+        run: github-personal-stats generate --card metric --output profile/total-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --metric total --theme light
 
       - name: Draw the dark total contributions tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: metric
-          version: v1.5.1
-          path: profile/total-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --metric total --theme dark
+        run: github-personal-stats generate --card metric --output profile/total-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --metric total --theme dark
 
       - name: Draw the light heat ring tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: heat
-          version: v1.5.1
-          path: profile/heat-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --heat-threshold 123 --theme light
+        run: github-personal-stats generate --card heat --output profile/heat-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --heat-threshold 123 --theme light
 
       - name: Draw the dark heat ring tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: heat
-          version: v1.5.1
-          path: profile/heat-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --heat-threshold 123 --theme dark
+        run: github-personal-stats generate --card heat --output profile/heat-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --heat-threshold 123 --theme dark
 
       - name: Draw the light longest streak tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: metric
-          version: v1.5.1
-          path: profile/longest-light.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --metric longest --theme light
+        run: github-personal-stats generate --card metric --output profile/longest-light.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --metric longest --theme light
 
       - name: Draw the dark longest streak tile
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          card: metric
-          version: v1.5.1
-          path: profile/longest-dark.svg
-          options: --fixture ${{ env.SAVED_PROFILE }} ${{ env.DRAW_OPTIONS }} ${{ env.FIGURE }} --metric longest --theme dark
+        run: github-personal-stats generate --card metric --output profile/longest-dark.svg --fixture "$SAVED_PROFILE" $DRAW_OPTIONS $FIGURE --metric longest --theme dark
 
       # Hours and lines are measured on my own machines and published to a private
       # repository, which this reads with a deploy key that cannot write to it.
@@ -197,13 +151,9 @@ jobs:
           path: ${{ env.ACTIVITY_RECORD }}
 
       - name: Write the activity chart into the README
-        uses: liuchong/github-personal-stats@v1.5.1
-        with:
-          mode: update-readme
-          version: v1.5.1
-          section-name: activity
-          target-path: README.md
-          options: --activity-record ${{ env.ACTIVITY_RECORD }}/snapshots ${{ env.ACTIVITY_BLOCKS }}
+        env:
+          LANGUAGE_ALIAS: ${{ secrets.STATS_LANGUAGE_ALIAS }}
+        run: github-personal-stats update-readme --section activity --target README.md --activity-record "$ACTIVITY_RECORD/snapshots" --language-alias "$LANGUAGE_ALIAS" --activity-windows 30,30 --activity-blocks "$ACTIVITY_BLOCKS"
 
       - name: Commit tiles
         run: |
