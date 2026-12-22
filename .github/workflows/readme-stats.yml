@@ -48,7 +48,7 @@ env:
   # about a day than how long it took; the hours ride along as a column, and the
   # authorship column says how much of each language an agent wrote.
   ACTIVITY_RECORD: activity-record
-  ACTIVITY_BLOCKS: --activity-blocks lines/languages,authors=on,time=on
+  ACTIVITY_BLOCKS: --activity-windows 30,30 --activity-blocks lines/languages,authors=on,time=on
 
 jobs:
   build:
