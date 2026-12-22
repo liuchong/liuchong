@@ -15,10 +15,19 @@
 
 <!--START_SECTION:activity-->
 ```text
-From: 26 July 2026 - To: 20 November 2026
+From: 23 November 2026 - To: 22 December 2026
 
 LINES BY LANGUAGE
 
-nothing recorded
+Total      +1,529,981 -538,401   lines, 100.00% by an agent
+
+Other        +768,396 -234,701   #########################   48.49 %   100.00% agent
+JSON         +606,779 -281,559   ######################---   42.94 %   100.00% agent
+Rust           +53,788 -13,777   ##-----------------------    3.26 %   100.00% agent
+Python          +49,474 -2,676   #------------------------    2.52 %   100.00% agent
+CSV             +21,878 -3,015   #------------------------    1.20 %   100.00% agent
+Markdown        +11,929 -1,066   -------------------------    0.62 %   100.00% agent
+
+# agent    = unattributed    - rest
 ```
 <!--END_SECTION:activity-->
