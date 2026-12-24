@@ -13,6 +13,17 @@
 
 <!-- <img src="https://cr-skills-chart-widget.azurewebsites.net/api/api?username=liuchong&skills=Java,JavaScript,Python,Go,Rust,Zig&show-other-skills=true"/> -->
 
+### 近期文章 · [黑貓博客](https://blakat.cc/)
+
+<!-- BLOG-POST-LIST:START -->
+
+- `2026-12-24` [把 Codex、Antigravity 和 IM 连起来，我的多 Agent 工作方式](https://blakat.cc/femacs/)
+- `2026-12-03` [AI 时代的软件工程：语言还重要吗？](https://blakat.cc/ai-era-software-engineering/)
+- `2026-12-02` [把这些都串起来的 Hacos](https://blakat.cc/hacos-agent-workspace/)
+- `2026-12-02` [让本机几个 AI 编程会话互相协作的 coop](https://blakat.cc/coop-local-agent-sessions/)
+- `2026-12-02` [给 macOS 菜单栏加个抽屉：Bar](https://blakat.cc/bar-macos-menubar/)
+<!-- BLOG-POST-LIST:END -->
+
 <!--START_SECTION:activity-->
 ```text
 From: 24 November 2026 - To: 23 December 2026
