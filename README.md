@@ -17,7 +17,7 @@
 
 <!-- BLOG-POST-LIST:START -->
 
-- `2026-12-24` [把 Codex、Antigravity 和 IM 连起来，我的多 Agent 工作方式](https://blakat.cc/femacs/)
+- `2026-12-24` [把 Codex、Antigravity 和 IM 连起来，我的多 Agent 工作方式](https://blakat.cc/femacs-and-multi-agent-workflow/)
 - `2026-12-03` [AI 时代的软件工程：语言还重要吗？](https://blakat.cc/ai-era-software-engineering/)
 - `2026-12-02` [把这些都串起来的 Hacos](https://blakat.cc/hacos-agent-workspace/)
 - `2026-12-02` [让本机几个 AI 编程会话互相协作的 coop](https://blakat.cc/coop-local-agent-sessions/)
